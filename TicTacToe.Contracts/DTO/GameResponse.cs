@@ -1,11 +1,11 @@
-﻿using TicTacToe.Core.Enums;
+﻿using TicTacToe.Contracts.Enums;
 
-namespace TicTacToe.Application.DTOs
+namespace TicTacToe.Contracts.DTO
 {
     public record GameResponse(
         Guid Id,
-        Guid PlayerX,
-        Guid PlayerO,
+        Guid PlayerXId,
+        Guid? PlayerOId,
         CellState[] Board,
         CellState CurrentTurn,
         GameStatus Status,

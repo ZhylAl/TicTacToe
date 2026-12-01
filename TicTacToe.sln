@@ -24,6 +24,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TicTacToe.ConsoleUI", "TicT
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TicTacToe.Contracts", "TicTacToe.Contracts\TicTacToe.Contracts.csproj", "{52FD930E-6781-4ED9-A331-2567630C02A8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TicTacToe.WinFormsUI", "TicTacToe.WinFormsUI\TicTacToe.WinFormsUI.csproj", "{BCCE55AE-96DD-424E-9778-DC7B0D71524E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -62,6 +64,10 @@ Global
 		{52FD930E-6781-4ED9-A331-2567630C02A8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{52FD930E-6781-4ED9-A331-2567630C02A8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{52FD930E-6781-4ED9-A331-2567630C02A8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BCCE55AE-96DD-424E-9778-DC7B0D71524E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BCCE55AE-96DD-424E-9778-DC7B0D71524E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BCCE55AE-96DD-424E-9778-DC7B0D71524E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BCCE55AE-96DD-424E-9778-DC7B0D71524E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

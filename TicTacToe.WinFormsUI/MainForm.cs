@@ -27,6 +27,24 @@ namespace TicTacToe.WinFormsUI
             ShowAuthView();
         }
 
+        public void ShowAuthView()
+        {
+            var authView = new AuthView(_apiClient, OnAuthenticatedAsync);
+            ShowView(authView);
+        }
+
+        public void ShowMenuView()
+        {
+            var menuView = new MenuView(
+                username: _apiClient.CurrentUsername ?? "Player",
+                onPlayHotSeat: StartHotSeatAsync,
+                onPlayVsBot: StartVsBotAsync,
+                onShowHistory: ShowHistoryView,
+                onLogout: ShowAuthView);
+
+            ShowView(menuView);
+        }
+
         private void ConfigureWindow()
         {
             Text = "Tic-Tac-Toe";
@@ -51,25 +69,7 @@ namespace TicTacToe.WinFormsUI
             _contentPanel.Controls.Add(nextView);
         }
 
-        public void ShowAuthView()
-        {
-            var authView = new AuthView(_apiClient, OnAuthenticatedAsync);
-            ShowView(authView);
-        }
-
-        public void ShowMenuView()
-        {
-            var menuView = new MenuView(
-                username: _apiClient.CurrentUsername ?? "Player",
-                onPlayHotSeat: StartHotSeatAsync,
-                onPlayVsBot: StartVsBotAsync,
-                onShowHistory: ShowHistoryView,
-                onLogout: ShowAuthView);
-
-            ShowView(menuView);
-        }
-
-        public void ShowHistoryView()
+        private void ShowHistoryView()
         {
             var historyView = new HistoryView(_apiClient, onBack: ShowMenuView);
             ShowView(historyView);
@@ -92,7 +92,7 @@ namespace TicTacToe.WinFormsUI
             }
         }
 
-        public void ShowGameView(GameResponse game, string playerXName, string playerOName, bool isVsBot)
+        private void ShowGameView(GameResponse game, string playerXName, string playerOName, bool isVsBot)
         {
             var gameView = new GameView(
                 game,

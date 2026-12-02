@@ -1,7 +1,7 @@
 ﻿using Spectre.Console;
 using System;
 using System.Threading.Tasks;
-using TicTacToe.ConsoleUI.Services;
+using TicTacToe.Shared.Services;
 
 namespace TicTacToe.ConsoleUI.UI
 {

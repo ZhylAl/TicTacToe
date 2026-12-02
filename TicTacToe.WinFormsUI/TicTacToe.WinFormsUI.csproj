@@ -17,6 +17,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\TicTacToe.Contracts\TicTacToe.Contracts.csproj" />
+		<ProjectReference Include="..\TicTacToe.Shared\TicTacToe.Shared.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -1,12 +1,9 @@
 ﻿using Microsoft.AspNetCore.SignalR.Client;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
-using System;
-using System.Threading.Tasks;
-using TicTacToe.WinFormsUI.Settings;
+using TicTacToe.Shared.Settings;
 using TicTacToe.Contracts.DTO;
 
-namespace TicTacToe.WinFormsUI.Services
+namespace TicTacToe.Shared.Services
 {
     public class GameHubClient : IAsyncDisposable
     {

@@ -1,11 +1,6 @@
-using System;
-using System.Net.Http;
-using System.Windows.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Options;
-using TicTacToe.WinFormsUI.Services;
-using TicTacToe.WinFormsUI.Settings;
+using TicTacToe.Shared;
 
 namespace TicTacToe.WinFormsUI
 {
@@ -31,33 +26,13 @@ namespace TicTacToe.WinFormsUI
 
             using var host = builder.Build();
 
-            // Fail-fast check: triggers DataAnnotations validation on startup
-            _ = host.Services.GetRequiredService<IOptions<ApiSettings>>().Value;
-
             var mainForm = host.Services.GetRequiredService<MainForm>();
             Application.Run(mainForm);
         }
 
         private static void ConfigureServices(HostApplicationBuilder builder)
         {
-            builder.Services.AddOptions<ApiSettings>()
-                .BindConfiguration(ApiSettings.SectionName)
-                .ValidateDataAnnotations()
-                .ValidateOnStart();
-
-            builder.Services.AddHttpClient("GameApi", (sp, client) =>
-            {
-                var settings = sp.GetRequiredService<IOptions<ApiSettings>>().Value;
-                client.BaseAddress = new Uri(settings.BaseUrl.TrimEnd('/') + "/");
-            });
-
-            builder.Services.AddSingleton<ApiClient>(sp =>
-            {
-                var factory = sp.GetRequiredService<IHttpClientFactory>();
-                return new ApiClient(factory.CreateClient("GameApi"));
-            });
-
-            builder.Services.AddSingleton<GameHubClient>();
+            builder.Services.AddTicTacToeClient();
             builder.Services.AddTransient<MainForm>();
         }
     }

@@ -6,8 +6,10 @@ using System;
 using System.Net.Http;
 using System.Threading.Tasks;
 using TicTacToe.ConsoleUI.Services;
-using TicTacToe.ConsoleUI.Settings;
 using TicTacToe.ConsoleUI.UI;
+using TicTacToe.Shared;
+using TicTacToe.Shared.Services;
+using TicTacToe.Shared.Settings;
 
 namespace TicTacToe.ConsoleUI
 {
@@ -54,25 +56,7 @@ namespace TicTacToe.ConsoleUI
 
         private static void ConfigureServices(HostApplicationBuilder builder)
         {
-            builder.Services.AddOptions<ApiSettings>()
-                .BindConfiguration(ApiSettings.SectionName)
-                .ValidateDataAnnotations()
-                .ValidateOnStart();
-
-            builder.Services.AddHttpClient("GameApi", (serviceProvider, client) =>
-            {
-                var settings = serviceProvider.GetRequiredService<IOptions<ApiSettings>>().Value;
-                client.BaseAddress = new Uri(settings.BaseUrl.TrimEnd('/') + "/");
-            });
-
-            builder.Services.AddSingleton<ApiClient>(sp =>
-            {
-                var factory = sp.GetRequiredService<IHttpClientFactory>();
-                var httpClient = factory.CreateClient("GameApi");
-                return new ApiClient(httpClient);
-            });
-
-            builder.Services.AddSingleton<GameHubClient>();
+            builder.Services.AddTicTacToeClient();
             builder.Services.AddSingleton<ConsoleGameLoop>();
             builder.Services.AddTransient<HistoryViewer>();
         }

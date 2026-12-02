@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using TicTacToe.Contracts.DTO;
+﻿using TicTacToe.Contracts.DTO;
 using TicTacToe.Contracts.Enums;
-using TicTacToe.WinFormsUI.Services;
+using TicTacToe.Shared.Services;
 
 namespace TicTacToe.WinFormsUI.Views
 {

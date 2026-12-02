@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net.Http;
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Threading.Tasks;
+using System.Text.Json;
 using TicTacToe.Contracts.DTO;
 
-namespace TicTacToe.ConsoleUI.Services
+namespace TicTacToe.Shared.Services
 {
     public class ApiClient
     {
@@ -46,8 +43,26 @@ namespace TicTacToe.ConsoleUI.Services
             if (response.IsSuccessStatusCode)
                 return (true, null);
 
-            var errorJson = await response.Content.ReadAsStringAsync();
-            return (false, errorJson);
+            var rawBody = await response.Content.ReadAsStringAsync();
+
+            try
+            {
+                var errors = JsonSerializer.Deserialize<List<IdentityErrorDto>>(
+                    rawBody,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+                if (errors is { Count: > 0 })
+                {
+                    var formatted = string.Join(Environment.NewLine, errors.Select(e => $"• {e.Description}"));
+                    return (false, formatted);
+                }
+            }
+            catch
+            {
+                // Fallback to raw response if format is unexpected
+            }
+
+            return (false, rawBody);
         }
 
         public async Task<bool> GuestLoginAsync()
@@ -76,5 +91,7 @@ namespace TicTacToe.ConsoleUI.Services
             var response = await _http.GetFromJsonAsync<List<GameHistoryItemResponse>>("api/game/history");
             return response ?? new List<GameHistoryItemResponse>();
         }
+
+        private record IdentityErrorDto(string Code, string Description);
     }
 }

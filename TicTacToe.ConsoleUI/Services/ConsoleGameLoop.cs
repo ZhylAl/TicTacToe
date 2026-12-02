@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using TicTacToe.ConsoleUI.UI;
 using TicTacToe.Contracts.DTO;
 using TicTacToe.Contracts.Enums;
+using TicTacToe.Shared.Services;
 
 namespace TicTacToe.ConsoleUI.Services
 {

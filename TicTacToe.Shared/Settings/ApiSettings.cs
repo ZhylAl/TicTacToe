@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace TicTacToe.ConsoleUI.Settings
+namespace TicTacToe.Shared.Settings
 {
     public class ApiSettings
     {

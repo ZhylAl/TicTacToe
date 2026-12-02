@@ -63,7 +63,43 @@ namespace TicTacToe.Api
                 db.Database.Migrate();
             }
 
+            if (!ApplyMigrations(app))
+            {
+                return;
+            }
+
             app.Run();
+        }
+
+        private static bool ApplyMigrations(WebApplication app)
+        {
+            using var scope = app.Services.CreateScope();
+            var logger = app.Logger;
+
+            try
+            {
+                var db = scope.ServiceProvider.GetRequiredService<TicTacToe.Infrastructure.Data.ApplicationDbContext>();
+                db.Database.Migrate();
+                return true;
+            }
+            catch (Npgsql.PostgresException ex) when (ex.SqlState == "28P01")
+            {
+                logger.LogCritical(
+                    "Database authentication failed (28P01). Check 'ConnectionStrings:DefaultConnection' in appsettings.json or your PostgreSQL password.");
+                return false;
+            }
+            catch (Npgsql.NpgsqlException ex)
+            {
+                logger.LogCritical(
+                    "Cannot connect to PostgreSQL: {Message}. Make sure the database / Docker container is running.",
+                    ex.Message);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                logger.LogCritical("Database migration failed: {Message}", ex.Message);
+                return false;
+            }
         }
     }
 }

@@ -17,24 +17,39 @@ namespace TicTacToe.ConsoleUI
         {
             System.Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-            var builder = Host.CreateApplicationBuilder(args);
-            ConfigureServices(builder);
-            var host = builder.Build();
+            try
+            {
+                var builder = Host.CreateApplicationBuilder(args);
+                ConfigureServices(builder);
+                using var host = builder.Build();
 
-            var apiClient = host.Services.GetRequiredService<ApiClient>();
-            var hubClient = host.Services.GetRequiredService<GameHubClient>();
-            var gameLoop = host.Services.GetRequiredService<ConsoleGameLoop>();
-            var historyViewer = host.Services.GetRequiredService<HistoryViewer>();
+                // Fail-fast validation of ApiSettings on startup
+                _ = host.Services.GetRequiredService<IOptions<ApiSettings>>().Value;
 
-            await AuthenticateUserAsync(apiClient);
+                var apiClient = host.Services.GetRequiredService<ApiClient>();
+                var hubClient = host.Services.GetRequiredService<GameHubClient>();
+                var gameLoop = host.Services.GetRequiredService<ConsoleGameLoop>();
+                var historyViewer = host.Services.GetRequiredService<HistoryViewer>();
 
-            var isConnected = await ConnectToHubAsync(hubClient, apiClient.Token!);
-            if (!isConnected) return;
+                await AuthenticateUserAsync(apiClient);
 
-            AnsiConsole.MarkupLine($"[green]✔ Connected as [bold yellow]{apiClient.CurrentUsername}[/]![/]\n");
-            await Task.Delay(1000);
+                var isConnected = await ConnectToHubAsync(hubClient, apiClient.Token!);
+                if (!isConnected) return;
 
-            await RunMainMenuAsync(apiClient, gameLoop, historyViewer);
+                AnsiConsole.MarkupLine($"[green]✔ Connected as [bold yellow]{apiClient.CurrentUsername}[/]![/]\n");
+                await Task.Delay(1000);
+
+                await RunMainMenuAsync(apiClient, gameLoop, historyViewer);
+            }
+            catch (OptionsValidationException ex)
+            {
+                ShowErrorPanel("Configuration Error",
+                    $"Invalid appsettings.json configuration:\n{string.Join("\n", ex.Failures)}");
+            }
+            catch (Exception ex)
+            {
+                ShowErrorPanel("Fatal Error", $"Application crashed: {ex.Message}");
+            }
         }
 
         private static void ConfigureServices(HostApplicationBuilder builder)
@@ -174,17 +189,29 @@ namespace TicTacToe.ConsoleUI
                     Environment.Exit(0);
                 }
 
-                var authenticated = choice switch
+                try
                 {
-                    "⚡ Play as Guest (No Registration)" => await HandleGuestLoginAsync(apiClient),
-                    "🔑 Login" => await HandleLoginAsync(apiClient),
-                    "📝 Register" => await HandleRegisterAsync(apiClient),
-                    _ => false
-                };
+                    var authenticated = choice switch
+                    {
+                        "⚡ Play as Guest (No Registration)" => await HandleGuestLoginAsync(apiClient),
+                        "🔑 Login" => await HandleLoginAsync(apiClient),
+                        "📝 Register" => await HandleRegisterAsync(apiClient),
+                        _ => false
+                    };
 
-                if (authenticated)
+                    if (authenticated)
+                    {
+                        break;
+                    }
+                }
+                catch (HttpRequestException ex)
                 {
-                    break;
+                    ShowErrorPanel("API Connection Error",
+                        $"Cannot reach the game server: {ex.Message}\nPlease make sure TicTacToe.Api is running.");
+                }
+                catch (Exception ex)
+                {
+                    ShowErrorPanel("Unexpected Error", $"An unexpected error occurred: {ex.Message}");
                 }
             }
         }
